@@ -21,6 +21,9 @@ struct MultiHeadAttention {
     // Self-attention on new tokens only. Adds their K and V to the cache.
     Matrix forward_cached(const Matrix& X, KVCache& cache) const;
 
+    // Causal self-attention weights of X, one matrix per head: row i shows where token i looks.
+    std::vector<Matrix> weights(const Matrix& X) const;
+
 private:
     Matrix attend(const Matrix& q, const Matrix& k, const Matrix& v, bool causal) const;
 };

@@ -23,9 +23,8 @@ Matrix softmax(const Matrix& A) {
     return result;
 }
 
-Matrix attention(const Matrix& Q, const Matrix& K, const Matrix& V, bool causal) {
-    if (K.empty() || K.size() != V.size())
-        throw std::invalid_argument("attention: K and V must have the same number of rows");
+Matrix attention_weights(const Matrix& Q, const Matrix& K, bool causal) {
+    if (K.empty()) throw std::invalid_argument("attention: no keys");
     if (causal && Q.size() > K.size())
         throw std::invalid_argument("attention: causal needs at least as many keys as queries");
 
@@ -42,8 +41,13 @@ Matrix attention(const Matrix& Q, const Matrix& K, const Matrix& V, bool causal)
                 scaled[i][j] = -std::numeric_limits<double>::infinity();
     }
 
-    Matrix weights = softmax(scaled);
-    return matmul(weights, V);
+    return softmax(scaled);
+}
+
+Matrix attention(const Matrix& Q, const Matrix& K, const Matrix& V, bool causal) {
+    if (K.size() != V.size())
+        throw std::invalid_argument("attention: K and V must have the same number of rows");
+    return matmul(attention_weights(Q, K, causal), V);
 }
 
 }  // namespace tt

@@ -67,4 +67,14 @@ Matrix MultiHeadAttention::forward_cached(const Matrix& X, KVCache& cache) const
     return attend(matmul(X, this->W_q), cache.get_keys(), cache.get_values(), true);
 }
 
+std::vector<Matrix> MultiHeadAttention::weights(const Matrix& X) const {
+    std::vector<Matrix> Q_heads = split_heads(matmul(X, this->W_q));
+    std::vector<Matrix> K_heads = split_heads(matmul(X, this->W_k));
+
+    std::vector<Matrix> result;
+    for (int h = 0; h < this->num_heads; h++)
+        result.push_back(attention_weights(Q_heads[h], K_heads[h], true));
+    return result;
+}
+
 }  // namespace tt

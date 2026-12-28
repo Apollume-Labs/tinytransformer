@@ -20,9 +20,13 @@ add_library(tinytransformer
   src/feedforward.cpp
   src/kv_cache.cpp
   src/matrix.cpp
+  src/model_file.cpp
   src/multi_head.cpp
   src/positional_encoding.cpp
-  src/transformer.cpp)
+  src/sampling.cpp
+  src/training.cpp
+  src/transformer.cpp
+  src/vocabulary.cpp)
 add_library(tinytransformer::tinytransformer ALIAS tinytransformer)
 target_compile_features(tinytransformer PUBLIC cxx_std_17)
 target_include_directories(tinytransformer PUBLIC
@@ -45,11 +49,14 @@ if(TT_BUILD_TESTS)
   enable_testing()
   add_executable(tt_tests tests/tests.cpp)
   add_executable(tt_demo examples/demo.cpp)
-  foreach(target tt_tests tt_demo)
+  add_executable(tt_train examples/train.cpp)
+  foreach(target tt_tests tt_demo tt_train)
     target_link_libraries(${target} PRIVATE tinytransformer)
     tt_warnings(${target})
-    add_test(NAME ${target} COMMAND ${target})
   endforeach()
+  add_test(NAME tt_tests COMMAND tt_tests)
+  add_test(NAME tt_demo COMMAND tt_demo)
+  add_test(NAME tt_train COMMAND tt_train ${CMAKE_CURRENT_BINARY_DIR}/short_training.txt 2)
 endif()
 
 install(TARGETS tinytransformer EXPORT tinytransformerTargets

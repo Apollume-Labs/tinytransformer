@@ -88,4 +88,48 @@ std::vector<int> Transformer::generate(std::vector<int> tokens, int max_new_toke
     return tokens;
 }
 
+std::vector<int> Transformer::generate(std::vector<int> tokens, int max_new_tokens, Sampler& sampler,
+                                       int end_token) const {
+    std::vector<KVCache> caches(blocks.size());
+    std::vector<int> pending = tokens;
+
+    for (int n = 0; n < max_new_tokens; n++) {
+        int next = sampler.pick(forward_cached(pending, caches).back());
+        tokens.push_back(next);
+        if (next == end_token) break;
+        pending = {next};
+    }
+    return tokens;
+}
+
+std::vector<std::vector<Matrix>> Transformer::attention_maps(const std::vector<int>& tokens) const {
+    std::vector<std::vector<Matrix>> maps;
+    Matrix X = add_positional_encoding(embed(tokens));
+    for (const auto& block : blocks) {
+        maps.push_back(block.mha.weights(X));
+        X = block.forward(X);
+    }
+    return maps;
+}
+
+std::vector<const Matrix*> Transformer::parameters() const {
+    std::vector<const Matrix*> result = {&embedding};
+    for (const auto& b : blocks)
+        result.insert(result.end(), {&b.mha.W_q, &b.mha.W_k, &b.mha.W_v, &b.mha.W_o, &b.W1, &b.W2});
+    return result;
+}
+
+std::vector<Matrix*> Transformer::parameters() {
+    std::vector<Matrix*> result = {&embedding};
+    for (auto& b : blocks)
+        result.insert(result.end(), {&b.mha.W_q, &b.mha.W_k, &b.mha.W_v, &b.mha.W_o, &b.W1, &b.W2});
+    return result;
+}
+
+size_t Transformer::parameter_count() const {
+    size_t count = 0;
+    for (const Matrix* W : parameters()) count += W->size() * (*W)[0].size();
+    return count;
+}
+
 }  // namespace tt

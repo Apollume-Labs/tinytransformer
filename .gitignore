@@ -1,4 +1,4 @@
 build/
 libtinytransformer.a
-tinytransformer
+/tinytransformer
 .tldr
