@@ -45,6 +45,8 @@ When a change breaks code that uses tinytransformer, add `!` after the type, suc
 3. Clear code comes before fast code: people read this project to learn.
 4. When you add a formula, compare it with another source, as `tests/reference.py` does with NumPy.
 
+5. Code for the web page goes in `web/`. The page has no build tools and loads nothing from other sites. Model code stays in `src/`: the page only calls it.
+
 Before you open the pull request, run `make test` and `make sanitize`, without compiler warnings.
 
 When users will notice the change, add a line under "Unreleased" in [CHANGELOG.md](CHANGELOG.md).
@@ -62,6 +64,6 @@ For maintainers:
 ## Good first contributions
 
 - Bias terms, and a learned scale and shift in layer norm
-- Temperature and top-k sampling in `Transformer::generate`
-- Saving and loading weights
-- Backward pass and a training loop
+- Training on several stories at the same time, with threads
+- Top-p sampling in `tt::Sampler`
+- The values inside the feed-forward block on the web page
