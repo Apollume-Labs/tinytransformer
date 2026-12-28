@@ -1,0 +1,14 @@
+name: Build the web page
+description: Installs Emscripten and builds the page in build/web
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        EMSDK_VERSION: 7.0.5
+      run: |
+        git clone --quiet --depth 1 --branch "$EMSDK_VERSION" https://github.com/emscripten-core/emsdk "$RUNNER_TEMP/emsdk"
+        "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION"
+        "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
+        source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+        make web

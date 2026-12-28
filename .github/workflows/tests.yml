@@ -44,6 +44,16 @@ jobs:
       - run: cmake --build build --config Release
       - run: ctest --test-dir build -C Release --output-on-failure
 
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: ./.github/actions/build-web
+      - run: node web/test.mjs
+
   reference:
     runs-on: ubuntu-latest
     steps:
@@ -57,7 +67,7 @@ jobs:
   # One name to require in the branch rules, whatever the matrix contains.
   all-tests:
     if: always()
-    needs: [make, cmake, reference]
+    needs: [make, cmake, web, reference]
     runs-on: ubuntu-latest
     steps:
-      - run: test "${{ needs.make.result }} ${{ needs.cmake.result }} ${{ needs.reference.result }}" = "success success success"
+      - run: test "${{ needs.make.result }} ${{ needs.cmake.result }} ${{ needs.web.result }} ${{ needs.reference.result }}" = "success success success success"
