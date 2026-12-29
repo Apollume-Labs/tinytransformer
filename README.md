@@ -1,6 +1,8 @@
 ![Apollume tinytransformer. A transformer written from scratch in C++17, to learn how each part works. Created by Zakariae Mrabet.](.github/images/banner.png)
 
-# tinytransformer
+# tinytransformer: a transformer from scratch in C++17
+
+[Try it in your browser](https://tinytransformer.apollume.com/)
 
 [![tests](https://github.com/Apollume-Labs/tinytransformer/actions/workflows/tests.yml/badge.svg)](https://github.com/Apollume-Labs/tinytransformer/actions/workflows/tests.yml)
 
